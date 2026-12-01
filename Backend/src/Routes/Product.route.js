@@ -9,7 +9,23 @@ const routerofProduct= Router()
 routerofProduct.route("/all-products").get(AdminlistOfProducts)
 routerofProduct.route("/farmer-all-products").post(FarmerGetHisProduct)
 
-routerofProduct.route("/add-product").post( verifyjwt, upload.single("image"), FarmeraddProduct);
+routerofProduct.route("/add-product").post(
+  verifyjwt,
+  upload.single("image"),
+
+  (req, res, next) => {
+    console.log("========== ADD PRODUCT REQUEST ==========");
+    console.log("Request Body:", req.body);
+    console.log("Uploaded File:", req.file);
+    console.log("User:", req.user);
+    console.log("Request Headers:", req.headers);
+    console.log("==========================================");
+
+    next();
+  },
+
+  FarmeraddProduct
+);
 
 routerofProduct.route("/admin/:productId").delete(FarmerAndAdminremoveProduct)
 routerofProduct.route("/admin-delete/:productId").post(FarmerAndAdminremoveProduct)
