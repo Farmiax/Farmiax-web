@@ -25,7 +25,6 @@ const FarmeraddProduct = asyncHandler(async (req, res) => {
     if (!imagePath) {
       throw new ApiError(400, "Product image is required");
     }
-    console.log(name , description , price , quantity, unit , farmerId , Category)
 
     if (
       !name ||
