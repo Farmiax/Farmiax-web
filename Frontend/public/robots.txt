@@ -15,4 +15,4 @@ Disallow: /farmer/
 Disallow: /unauthorized
 Disallow: /settings
 
-Sitemap: https://farmiax.com/sitemap.xml
+Sitemap: https://farmiax.vercel.app/sitemap.xml
