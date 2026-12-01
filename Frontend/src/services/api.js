@@ -29,13 +29,6 @@ api.interceptors.request.use(
       }
     }
 
-    console.log('API REQUEST:', {
-      method: config.method,
-      url: `${config.baseURL}${config.url}`,
-      isFormData: config.data instanceof FormData,
-      contentType: config.headers.get?.('Content-Type'),
-    });
-
     return config;
   },
   (error) => Promise.reject(error)
@@ -49,14 +42,6 @@ api.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-
-    console.error('API ERROR:', {
-      url: originalRequest?.url,
-      status: error.response?.status,
-      message: error.message,
-      response: error.response?.data,
-    });
-
     if (
       error.response?.status === 401 &&
       originalRequest &&
