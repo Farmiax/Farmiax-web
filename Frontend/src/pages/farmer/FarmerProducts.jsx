@@ -82,11 +82,6 @@ const FarmerProducts = () => {
   
 const handleFormSubmit = async (e) => {
   e.preventDefault();
-
-  console.log("========== SUBMIT STARTED ==========");
-  console.log("Device:", navigator.userAgent);
-  console.log("User:", user);
-
   if (!formData.name?.trim() || !formData.price) {
     toast.error("Please enter name and price");
     return;
@@ -136,23 +131,6 @@ const handleFormSubmit = async (e) => {
       );
     }
 
-    console.log("========== FORMDATA ==========");
-
-    for (const [key, value] of dataPayload.entries()) {
-      console.log(
-        key,
-        value instanceof Blob
-          ? {
-              name: value.name,
-              size: value.size,
-              type: value.type,
-            }
-          : value
-      );
-    }
-
-    console.log("========== API REQUEST START ==========");
-
     if (editingProduct) {
       const prodId = editingProduct._id || editingProduct.id;
       dataPayload.append("productId", prodId);
@@ -164,17 +142,10 @@ const handleFormSubmit = async (e) => {
       toast.success("New crop added successfully!");
     }
 
-    console.log("PRODUCT REQUEST SUCCESS");
-
     dispatch(fetchInitialData());
     setShowModal(false);
 
   } catch (err) {
-    console.error("PRODUCT SUBMISSION FAILED:", err);
-    console.error("Response:", err.response?.data);
-    console.error("Status:", err.response?.status);
-    console.error("Message:", err.message);
-
     toast.error(
       err.response?.data?.message ||
       err.message ||
