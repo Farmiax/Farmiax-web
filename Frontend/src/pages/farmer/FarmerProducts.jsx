@@ -79,54 +79,112 @@ const FarmerProducts = () => {
     setShowModal(true);
   };
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.name || !formData.price) {
-      toast.error('Please enter name and price');
-      return;
+  
+const handleFormSubmit = async (e) => {
+  e.preventDefault();
+
+  console.log("========== SUBMIT STARTED ==========");
+  console.log("Device:", navigator.userAgent);
+  console.log("User:", user);
+
+  if (!formData.name?.trim() || !formData.price) {
+    toast.error("Please enter name and price");
+    return;
+  }
+
+  const farmerId = user?._id || user?.id;
+
+  if (!farmerId) {
+    toast.error("Farmer login session not found. Please login again.");
+    console.error("Missing farmer ID:", user);
+    return;
+  }
+
+  // Backend requires an image when adding a product
+  if (!editingProduct && !(formData.image instanceof Blob)) {
+    toast.error("Please select a product image");
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    const dataPayload = new FormData();
+
+    const finalCategory =
+      formData.Category === "Other"
+        ? formData.customCategory
+        : formData.Category;
+
+    dataPayload.append("name", formData.name.trim());
+    dataPayload.append("Category", finalCategory);
+    dataPayload.append("price", String(formData.price));
+    dataPayload.append("quantity", String(formData.quantity));
+    dataPayload.append("unit", formData.unit);
+    dataPayload.append("stock", String(formData.stock));
+    dataPayload.append(
+      "description",
+      formData.description || "Natural Farm Produce"
+    );
+    dataPayload.append("farmerId", farmerId);
+
+    if (formData.image instanceof Blob) {
+      dataPayload.append(
+        "image",
+        formData.image,
+        formData.image.name || "product-image.jpg"
+      );
     }
 
-    setSaving(true);
-    try {
-      const dataPayload = new FormData();
-      dataPayload.append('name', formData.name);
-      
-      const finalCategory = formData.Category === 'Other' ? (formData.customCategory || 'Other') : formData.Category;
-      dataPayload.append('Category', finalCategory);
-      dataPayload.append('price', formData.price);
-      dataPayload.append('quantity', formData.quantity);
-      dataPayload.append('unit', formData.unit);
-      dataPayload.append('stock', formData.stock);
-      dataPayload.append('description', formData.description || 'Natural Farm Produce');
-      dataPayload.append('farmerId', user?._id || 'farmer_owner');
-      if (formData.image) {
-        dataPayload.append('image', formData.image);
-      }
+    console.log("========== FORMDATA ==========");
 
-      if (editingProduct) {
-        const prodId = editingProduct._id || editingProduct.id;
-        dataPayload.append('productId', prodId);
-        
-        // Wait for backend to confirm update before updating state
-        await productService.updateProduct(dataPayload);
-        dispatch(fetchInitialData());
-        toast.success('Crop updated successfully! 🌿');
-      } else {
-        // Wait for backend to confirm addition
-        await productService.addProduct(dataPayload);
-        dispatch(fetchInitialData());
-        toast.success('New crop added to your farm catalog! 🎉');
-      }
-
-      setShowModal(false);
-    } catch (err) {
-      console.error(err);
-      const errorMessage = err.response?.data?.message || err.message || 'Error saving product';
-      toast.error(errorMessage);
-    } finally {
-      setSaving(false);
+    for (const [key, value] of dataPayload.entries()) {
+      console.log(
+        key,
+        value instanceof Blob
+          ? {
+              name: value.name,
+              size: value.size,
+              type: value.type,
+            }
+          : value
+      );
     }
-  };
+
+    console.log("========== API REQUEST START ==========");
+
+    if (editingProduct) {
+      const prodId = editingProduct._id || editingProduct.id;
+      dataPayload.append("productId", prodId);
+
+      await productService.updateProduct(dataPayload);
+      toast.success("Crop updated successfully!");
+    } else {
+      await productService.addProduct(dataPayload);
+      toast.success("New crop added successfully!");
+    }
+
+    console.log("PRODUCT REQUEST SUCCESS");
+
+    dispatch(fetchInitialData());
+    setShowModal(false);
+
+  } catch (err) {
+    console.error("PRODUCT SUBMISSION FAILED:", err);
+    console.error("Response:", err.response?.data);
+    console.error("Status:", err.response?.status);
+    console.error("Message:", err.message);
+
+    toast.error(
+      err.response?.data?.message ||
+      err.message ||
+      "Error saving product"
+    );
+
+  } finally {
+    setSaving(false);
+  }
+};
 
   const handleDelete = async (prodId) => {
     if (!window.confirm('Are you sure you want to remove this crop from your catalog?')) return;
