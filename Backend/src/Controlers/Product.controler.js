@@ -22,8 +22,6 @@ const FarmeraddProduct = asyncHandler(async (req, res) => {
       Category,
     } = req.body;
     const imagePath = req.file?.path;
-    console.log(imagPath)
-    console.log(req.file)
     if (!imagePath) {
       throw new ApiError(400, "Product image is required");
     }
